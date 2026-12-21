@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Autoparko judėjimo žurnalas</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --card: #ffffff;
+      --navy: #0b1f4b;
+      --navy-press: #081636;
+      --text: #122033;
+      --muted: #4b5b70;
+      --line: #d5dce6;
+      --green: #0f8a3c;
+      --green-press: #0b6c2e;
+      --red: #c4161c;
+      --red-press: #9d1016;
+      --error-bg: #fdecee;
+      --error: #9b1118;
+      --ok: #0d6b32;
+      --shadow: 0 8px 24px rgba(18, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding: 16px 14px 28px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin: 4px 0 14px;
+    }
+
+    .plate-card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px 16px 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .plate {
+      display: inline-flex;
+      align-items: stretch;
+      min-width: 240px;
+      max-width: 100%;
+      border: 3px solid #111;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f7f7f2;
+      box-shadow: inset 0 0 0 1px #fff;
+    }
+
+    .plate-eu {
+      width: 34px;
+      background: #003399;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 6px 0 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .plate-eu span {
+      font-size: 9px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .plate-num {
+      flex: 1;
+      padding: 8px 14px 7px;
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #111;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .model {
+      margin: 12px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 16px 18px;
+    }
+
+    h1, h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .status.new { color: var(--green); }
+    .status.active { color: var(--red); }
+
+    label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 56px;
+      border: 2px solid #b7c2d1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 18px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 31, 75, 0.15);
+    }
+
+    .hint, .meta, .note {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .meta {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-size: 17px;
+    }
+
+    .meta strong { color: var(--navy); }
+
+    .elapsed {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 8px 0 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: 14px;
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .btn-navy { background: var(--navy); }
+    .btn-navy:active { background: var(--navy-press); }
+    .btn-green { background: var(--green); }
+    .btn-green:active { background: var(--green-press); }
+    .btn-red { background: var(--red); }
+    .btn-red:active { background: var(--red-press); }
+
+    .linkish {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 8px;
+      min-height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .error {
+      display: none;
+      margin: 0 0 14px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      background: var(--error-bg);
+      color: var(--error);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .error.show { display: block; }
+
+    .success-title {
+      color: var(--ok);
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .field { margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">Autoparko judėjimo žurnalas</div>
+
+    <div id="carHeader" class="plate-card hidden">
+      <div class="plate" aria-hidden="true">
+        <div class="plate-eu"><span>LT</span>★</div>
+        <div class="plate-num" id="plateText">------</div>
+      </div>
+      <p class="model" id="modelText"></p>
+    </div>
+
+    <div id="errorBox" class="error" role="alert"></div>
+
+    <section id="pickerView" class="card hidden">
+      <h1>Pasirinkite automobilį</h1>
+      <p class="hint">Pasirinkite automobilį, kuriuo vyksite.</p>
+      <div class="field">
+        <label for="carSelect">Automobilis</label>
+        <select id="carSelect">
+          <option value="">Pasirinkite automobilį</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-navy" id="pickerBtn">Tęsti</button>
+    </section>
+
+    <section id="nameView" class="card hidden">
+      <h1>Vairuotojas</h1>
+      <form id="nameForm">
+        <label for="driverInput">Vardas ir Pavardė</label>
+        <input id="driverInput" name="driver" type="text" autocomplete="name" placeholder="pvz. Vardenis Pavardenis" enterkeyhint="go">
+        <button type="submit" class="btn btn-navy" id="nameBtn">Tęsti</button>
+      </form>
+    </section>
+
+    <section id="startView" class="card hidden">
+      <div class="status new">● NAUJA KELIONĖ</div>
+      <p class="meta">Vairuotojas: <strong id="startDriver"></strong></p>
+      <div class="field">
+        <label for="purposeInput">Kelionės tikslas (nebūtina)</label>
+        <input id="purposeInput" type="text" maxlength="200" placeholder="pvz. tarnybinė išvyka">
+      </div>
+      <button type="button" class="btn btn-green" id="startBtn">Pradėti kelionę</button>
+      <button type="button" class="linkish" id="changeNameFromStart">Keisti vardą</button>
+    </section>
+
+    <section id="activeView" class="card hidden">
+      <div class="status active">● VYKSTANTI KELIONĖ</div>
+      <p class="meta">Vairuotojas: <strong id="activeDriver"></strong></p>
+      <p class="meta">Pradžia: <strong id="activeStart"></strong></p>
+      <div class="elapsed" id="elapsedText">Trukmė: —</div>
+      <p class="meta hidden" id="purposeRow">Tikslas: <strong id="activePurpose"></strong></p>
+      <div class="field">
+        <label for="noteInput">Pastaba (nebūtina)</label>
+        <input id="noteInput" type="text" maxlength="200" placeholder="pvz. grįžau į aikštelę">
+      </div>
+      <button type="button" class="btn btn-red" id="endBtn">Baigti kelionę</button>
+      <button type="button" class="linkish" id="changeNameFromActive">Keisti vardą</button>
+    </section>
+
+    <section id="doneStart" class="card hidden">
+      <h2 class="success-title">Kelionė pradėta!</h2>
+      <p class="meta">Pradžia: <strong id="doneStartTime"></strong></p>
+      <p class="note">Grįžę vėl nuskenuokite QR kodą ir įveskite savo vardą, kad užbaigtumėte kelionę.</p>
+    </section>
+
+    <section id="doneEnd" class="card hidden">
+      <h2 class="success-title">Kelionė baigta!</h2>
+      <p class="meta" id="doneDuration">Trukmė: —</p>
+      <button type="button" class="btn btn-navy" id="backBtn">Grįžti į pradžią</button>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var API_BASE = "https://script.google.com/macros/s/AKfycbzgLTUFObPoDRRS63lfNwincFz5S-jMC19YCp8MSY5cHftbcb6PyDdsTw4HARuNE98Y/exec";
+      var CARS = {
+        NHE243: "CITROEN BERLINGO",
+        MJU925: "FORD TRANSIT",
+        KMH460: "HYUNDAI I40",
+        NGE158: "VOLVO V60",
+        MRA893: "PEUGEOT BOXER MULTICAB",
+        NRD966: "VOLKSWAGEN CADDY",
+        LBT022: "VOLKSWAGEN CADDY"
+      };
+
+      var state = {
+        plate: "",
+        model: "",
+        driver: "",
+        rowIndex: "",
+        startTime: null,
+        startTimeRaw: "",
+        purpose: "",
+        busy: false
+      };
+
+      var elapsedTimer = null;
+      var views = ["pickerView", "nameView", "startView", "activeView", "doneStart", "doneEnd"];
+
+      function $(id) { return document.getElementById(id); }
+
+      function showError(message) {
+        var box = $("errorBox");
+        box.textContent = message || "";
+        box.classList.toggle("show", Boolean(message));
+      }
+
+      function showView(id) {
+        views.forEach(function (viewId) {
+          $(viewId).classList.toggle("hidden", viewId !== id);
+        });
+        if (id !== "activeView") stopElapsed();
+      }
+
+      function setHeader(visible) {
+        $("carHeader").classList.toggle("hidden", !visible);
+        if (visible) {
+          $("plateText").textContent = state.plate;
+          $("modelText").textContent = state.model;
+        }
+      }
+
+      function readCarParam() {
+        var params = new URLSearchParams(window.location.search);
+        return String(params.get("car") || "").trim().toUpperCase();
+      }
+
+      function fillPicker() {
+        var select = $("carSelect");
+        Object.keys(CARS).forEach(function (plate) {
+          var option = document.createElement("option");
+          option.value = plate;
+          option.textContent = plate + " — " + CARS[plate];
+          select.appendChild(option);
+        });
+      }
+
+      function selectCar(plate) {
+        state.plate = plate;
+        state.model = CARS[plate] || "";
+        state.driver = "";
+        state.rowIndex = "";
+        state.startTime = null;
+        state.startTimeRaw = "";
+        state.purpose = "";
+        $("driverInput").value = "";
+        $("purposeInput").value = "";
+        $("noteInput").value = "";
+        setHeader(true);
+        showError("");
+        showView("nameView");
+        $("driverInput").focus();
+      }
+
+      function parseDate(value) {
+        if (value == null || value === "") return null;
+        if (typeof value === "number") {
+          var fromNumber = new Date(value);
+          return isNaN(fromNumber.getTime()) ? null : fromNumber;
+        }
+        var text = String(value).trim();
+        var iso = new Date(text);
+        if (!isNaN(iso.getTime())) return iso;
+        var match = text.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+        if (match) {
+          var local = new Date(
+            Number(match[1]),
+            Number(match[2]) - 1,
+            Number(match[3]),
+            Number(match[4]),
+            Number(match[5]),
+            Number(match[6] || 0)
+          );
+          return isNaN(local.getTime()) ? null : local;
+        }
+        return null;
+      }
+
+      function formatDateTime(value) {
+        var date = value instanceof Date ? value : parseDate(value);
+        if (!date) return value ? String(value) : "—";
+        return date.toLocaleString("lt-LT", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      function formatDuration(ms) {
+        var totalMin = Math.max(0, Math.floor(ms / 60000));
+        var hours = Math.floor(totalMin / 60);
+        var minutes = totalMin % 60;
+        if (hours > 0) return hours + " val. " + minutes + " min.";
+        if (minutes > 0) return minutes + " min.";
+        return "mažiau nei 1 min.";
+      }
+
+      function pick(obj, keys) {
+        for (var i = 0; i < keys.length; i++) {
+          var value = obj[keys[i]];
+          if (value != null && value !== "") return value;
+        }
+        return "";
+      }
+
+      function apiUrl(params) {
+        var query = Object.keys(params).map(function (key) {
+          return encodeURIComponent(key) + "=" + encodeURIComponent(params[key] == null ? "" : String(params[key]));
+        }).join("&");
+        return API_BASE + "?" + query;
+      }
+
+      function request(params) {
+        return fetch(apiUrl(params), { method: "GET", credentials: "omit" })
+          .then(function (response) {
+            if (response.ok === false) {
+              throw new Error("Serverio klaida (" + response.status + "). Bandykite dar kartą.");
+            }
+            return response.json().catch(function () {
+              throw new Error("Netinkamas serverio atsakymas. Bandykite dar kartą.");
+            });
+          })
+          .then(function (data) {
+            if (!data || data.ok === false) {
+              throw new Error((data && data.error) || "Nepavyko atlikti veiksmo. Bandykite dar kartą.");
+            }
+            return data;
+          })
+          .catch(function (err) {
+            if (err && err.message && err.message.indexOf("Serverio") === 0) throw err;
+            if (err && err.message && err.message.indexOf("Netinkamas") === 0) throw err;
+            if (err && err.message && err.message.indexOf("Nepavyko atlikti") === 0) throw err;
+            if (err && err.message && !(err instanceof TypeError) && err.name !== "TypeError") throw err;
+            throw new Error("Nepavyko susisiekti su serveriu. Patikrinkite interneto ryšį ir bandykite dar kartą.");
+          });
+      }
+
+      function setBusy(button, busy, idleLabel) {
+        state.busy = busy;
+        button.disabled = busy;
+        button.textContent = busy ? "Siunčiama…" : idleLabel;
+      }
+
+      function updateElapsed() {
+        if (!state.startTime) {
+          $("elapsedText").textContent = "Trukmė: —";
+          return;
+        }
+        $("elapsedText").textContent = "Trukmė: " + formatDuration(Date.now() - state.startTime.getTime());
+      }
+
+      function startElapsed() {
+        stopElapsed();
+        updateElapsed();
+        elapsedTimer = setInterval(updateElapsed, 15000);
+      }
+
+      function stopElapsed() {
+        if (elapsedTimer) {
+          clearInterval(elapsedTimer);
+          elapsedTimer = null;
+        }
+      }
+
+      function goToName() {
+        showError("");
+        $("purposeInput").value = "";
+        $("noteInput").value = "";
+        showView("nameView");
+        $("driverInput").focus();
+      }
+
+      function showStart(data) {
+        state.driver = pick(data, ["driver"]) || state.driver;
+        $("startDriver").textContent = state.driver;
+        $("purposeInput").value = "";
+        showView("startView");
+      }
+
+      function showActive(data) {
+        state.driver = pick(data, ["driver"]) || state.driver;
+        state.rowIndex = pick(data, ["rowIndex", "row", "row_index"]);
+        state.startTimeRaw = pick(data, ["startTime", "start", "startedAt", "pradzia"]);
+        state.startTime = parseDate(state.startTimeRaw);
+        state.purpose = pick(data, ["purpose", "tikslas"]);
+        $("activeDriver").textContent = state.driver;
+        $("activeStart").textContent = formatDateTime(state.startTime || state.startTimeRaw);
+        if (state.purpose) {
+          $("activePurpose").textContent = state.purpose;
+          $("purposeRow").classList.remove("hidden");
+        } else {
+          $("purposeRow").classList.add("hidden");
+        }
+        $("noteInput").value = "";
+        showView("activeView");
+        startElapsed();
+      }
+
+      function checkDriver() {
+        if (state.busy) return;
+        var name = $("driverInput").value.trim();
+        if (!name) {
+          showError("Įveskite vardą ir pavardę.");
+          $("driverInput").focus();
+          return;
+        }
+        state.driver = name;
+        showError("");
+        setBusy($("nameBtn"), true, "Tęsti");
+        request({ api: "check", car: state.plate, driver: state.driver })
+          .then(function (data) {
+            if (data.model) state.model = data.model;
+            if (data.plate) state.plate = String(data.plate).toUpperCase();
+            setHeader(true);
+            if (data.active === true) showActive(data);
+            else if (data.active === false) showStart(data);
+            else throw new Error("Netinkamas serverio atsakymas. Bandykite dar kartą.");
+          })
+          .catch(function (err) {
+            showError(err.message);
+          })
+          .then(function () {
+            setBusy($("nameBtn"), false, "Tęsti");
+          });
+      }
+
+      function startTrip() {
+        if (state.busy) return;
+        showError("");
+        setBusy($("startBtn"), true, "Pradėti kelionę");
+        var purpose = $("purposeInput").value.trim();
+        request({
+          api: "start",
+          car: state.plate,
+          driver: state.driver,
+          purpose: purpose
+        })
+          .then(function (data) {
+            var startValue = pick(data, ["startTime", "start", "startedAt", "pradzia"]) || new Date();
+            $("doneStartTime").textContent = formatDateTime(startValue);
+            showView("doneStart");
+          })
+          .catch(function (err) {
+            showError(err.message);
+          })
+          .then(function () {
+            setBusy($("startBtn"), false, "Pradėti kelionę");
+          });
+      }
+
+      function endTrip() {
+        if (state.busy) return;
+        if (!state.rowIndex && state.rowIndex !== 0) {
+          showError("Nepavyko rasti aktyvios kelionės. Įveskite vardą iš naujo.");
+          return;
+        }
+        showError("");
+        setBusy($("endBtn"), true, "Baigti kelionę");
+        var note = $("noteInput").value.trim();
+        var startedAt = state.startTime;
+        request({
+          api: "end",
+          car: state.plate,
+          rowIndex: state.rowIndex,
+          driver: state.driver,
+          note: note
+        })
+          .then(function (data) {
+            var durationText = pick(data, ["durationText", "duration", "trukme"]);
+            if (!durationText && startedAt) {
+              durationText = formatDuration(Date.now() - startedAt.getTime());
+            }
+            $("doneDuration").textContent = "Trukmė: " + (durationText || "—");
+            showView("doneEnd");
+          })
+          .catch(function (err) {
+            showError(err.message);
+          })
+          .then(function () {
+            setBusy($("endBtn"), false, "Baigti kelionę");
+          });
+      }
+
+      function init() {
+        fillPicker();
+        var plate = readCarParam();
+        if (plate && CARS[plate]) {
+          selectCar(plate);
+        } else {
+          setHeader(false);
+          showView("pickerView");
+          if (plate) showError("Nežinomas automobilis: " + plate);
+        }
+
+        $("pickerBtn").addEventListener("click", function () {
+          var chosen = $("carSelect").value;
+          if (!chosen || !CARS[chosen]) {
+            showError("Pasirinkite automobilį.");
+            return;
+          }
+          selectCar(chosen);
+        });
+
+        $("nameForm").addEventListener("submit", function (event) {
+          event.preventDefault();
+          checkDriver();
+        });
+
+        $("startBtn").addEventListener("click", startTrip);
+        $("endBtn").addEventListener("click", endTrip);
+        $("changeNameFromStart").addEventListener("click", goToName);
+        $("changeNameFromActive").addEventListener("click", goToName);
+        $("backBtn").addEventListener("click", function () {
+          goToName();
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
