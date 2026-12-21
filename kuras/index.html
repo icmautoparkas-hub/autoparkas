@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Kuro pylimo registracija</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --card: #ffffff;
+      --navy: #0b1f4b;
+      --navy-press: #081636;
+      --text: #122033;
+      --muted: #4b5b70;
+      --line: #d5dce6;
+      --green: #0f8a3c;
+      --green-press: #0b6c2e;
+      --red: #c4161c;
+      --error-bg: #fdecee;
+      --error: #9b1118;
+      --ok: #0d6b32;
+      --shadow: 0 8px 24px rgba(18, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding: 16px 14px 28px;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin: 4px 0 14px;
+    }
+
+    .card-badge {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 18px 16px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .project-name {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .card-meta {
+      margin: 8px 0 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-limit {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 20px 16px 18px;
+    }
+
+    h1, h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      line-height: 1.25;
+      color: var(--navy);
+    }
+
+    label, .label {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 56px;
+      border: 2px solid #b7c2d1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 18px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(11, 31, 75, 0.15);
+    }
+
+    .hint, .meta, .note {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .meta {
+      margin: 0 0 10px;
+      color: var(--text);
+      font-size: 17px;
+    }
+
+    .meta strong { color: var(--navy); }
+
+    .btn {
+      display: block;
+      width: 100%;
+      min-height: 58px;
+      border: 0;
+      border-radius: 14px;
+      margin-top: 16px;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .btn-navy { background: var(--navy); }
+    .btn-navy:active { background: var(--navy-press); }
+    .btn-green { background: var(--green); }
+    .btn-green:active { background: var(--green-press); }
+
+    .linkish {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 8px;
+      min-height: 48px;
+      border: 0;
+      background: transparent;
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .error {
+      display: none;
+      margin: 0 0 14px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      background: var(--error-bg);
+      color: var(--error);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .error.show { display: block; }
+
+    .success-title {
+      color: var(--ok);
+      font-size: 26px;
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .field { margin-top: 14px; }
+
+    .pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pill {
+      min-height: 52px;
+      border: 2px solid #b7c2d1;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 6px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .pill.active {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="brand">Kuro pylimo registracija</div>
+
+    <div id="cardBadge" class="card-badge hidden">
+      <p class="project-name" id="projectText">—</p>
+      <p class="card-meta" id="cardText">E100 · —</p>
+      <p class="card-limit hidden" id="limitText"></p>
+    </div>
+
+    <div id="errorBox" class="error" role="alert"></div>
+
+    <section id="pickerView" class="card hidden">
+      <h1>Pasirinkite kuro kortelę</h1>
+      <p class="hint">Pasirinkite E100 kortelę, su kuria pilsite kurą.</p>
+      <div class="field">
+        <label for="cardSelect">Kuro kortelė</label>
+        <select id="cardSelect">
+          <option value="">Pasirinkite kortelę</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-navy" id="pickerBtn">Tęsti</button>
+    </section>
+
+    <section id="formView" class="card hidden">
+      <h1>Pylimo duomenys</h1>
+      <form id="fuelForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="firstNameInput">Vardas</label>
+          <input id="firstNameInput" name="firstName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="lastNameInput">Pavardė</label>
+          <input id="lastNameInput" name="lastName" type="text" maxlength="80" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="fuelDateInput">Pylimo data</label>
+          <input id="fuelDateInput" name="fuelDate" type="date" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="plateInput">Automobilio valstybinis numeris</label>
+          <input id="plateInput" name="plate" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="pvz. MRA893" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <span class="label" id="fuelTypeLabel">Kuro rūšis</span>
+          <div class="pills" id="fuelPills" role="radiogroup" aria-labelledby="fuelTypeLabel"></div>
+        </div>
+        <div class="field">
+          <label for="litersInput">Kiekis (litrais)</label>
+          <input id="litersInput" name="liters" type="text" inputmode="decimal" autocomplete="off" placeholder="pvz. 45,5" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="odometerInput">Rida (km)</label>
+          <input id="odometerInput" name="odometer" type="text" inputmode="numeric" autocomplete="off" placeholder="nebūtina" enterkeyhint="next">
+        </div>
+        <div class="field">
+          <label for="noteInput">Pastaba</label>
+          <input id="noteInput" name="note" type="text" maxlength="200" autocomplete="off" placeholder="nebūtina" enterkeyhint="done">
+        </div>
+        <button type="submit" class="btn btn-green" id="submitBtn">Registruoti pylimą</button>
+      </form>
+      <button type="button" class="linkish" id="changeCardBtn">Keisti kortelę</button>
+    </section>
+
+    <section id="doneView" class="card hidden">
+      <h2 class="success-title">Pylimas užregistruotas</h2>
+      <p class="meta">Kortelė: <strong id="doneCard"></strong></p>
+      <p class="meta">Vairuotojas: <strong id="doneDriver"></strong></p>
+      <p class="meta">Data: <strong id="doneDate"></strong></p>
+      <p class="meta">Automobilis: <strong id="donePlate"></strong></p>
+      <p class="meta">Kuras: <strong id="doneFuel"></strong></p>
+      <p class="meta">Kiekis: <strong id="doneLiters"></strong></p>
+      <p class="meta hidden" id="doneOdometerRow">Rida: <strong id="doneOdometer"></strong></p>
+      <button type="button" class="btn btn-navy" id="againBtn">Registruoti kitą pylimą</button>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var API_BASE = "https://script.google.com/macros/s/AKfycbxEyRr0kO3lNJYDqU3r3Xb79h1_G66TzXhh9MrajEWHviu8Qi2T2HTsKYy6-JQuq7w/exec";
+      var FALLBACK_CARDS = [
+        { card: "0013156660141", project: "L5 Popietinė", limit: 60 },
+        { card: "0013156660067", project: "L5 rytine", limit: 460 },
+        { card: "0013156660182", project: "Mazda rytine", limit: 500 },
+        { card: "0013156660190", project: "CRISP", limit: 710 },
+        { card: "0013156660133", project: "Versele Laga", limit: 320 },
+        { card: "0013156660059", project: "W15 Šaldiklis", limit: 345 },
+        { card: "0013156660125", project: "Šarūnas", limit: 160 }
+      ];
+      var FALLBACK_FUEL_TYPES = ["Dyzelinas", "Benzinas 95", "AdBlue"];
+
+      var state = {
+        cards: FALLBACK_CARDS.slice(),
+        fuelTypes: FALLBACK_FUEL_TYPES.slice(),
+        card: "",
+        project: "",
+        limit: "",
+        fuelType: "Dyzelinas",
+        pendingCard: "",
+        busy: false
+      };
+
+      var views = ["pickerView", "formView", "doneView"];
+
+      function $(id) { return document.getElementById(id); }
+
+      function showError(message) {
+        var box = $("errorBox");
+        box.textContent = message || "";
+        box.classList.toggle("show", Boolean(message));
+        if (message) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function showView(id) {
+        views.forEach(function (viewId) {
+          $(viewId).classList.toggle("hidden", viewId !== id);
+        });
+      }
+
+      function todayLocal() {
+        var now = new Date();
+        var month = String(now.getMonth() + 1).padStart(2, "0");
+        var day = String(now.getDate()).padStart(2, "0");
+        return now.getFullYear() + "-" + month + "-" + day;
+      }
+
+      function normalizeCard(value) {
+        var digits = String(value || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.length < 13) digits = digits.padStart(13, "0");
+        return digits;
+      }
+
+      function findCard(cardNumber) {
+        var needle = normalizeCard(cardNumber);
+        for (var i = 0; i < state.cards.length; i++) {
+          if (normalizeCard(state.cards[i].card) === needle) return state.cards[i];
+        }
+        return null;
+      }
+
+      function cardLabel(card) {
+        if (!card) return "";
+        return (card.project || "Kortelė") + " — " + normalizeCard(card.card);
+      }
+
+      function fillPicker() {
+        var select = $("cardSelect");
+        var current = select.value;
+        select.innerHTML = "";
+        var placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Pasirinkite kortelę";
+        select.appendChild(placeholder);
+        state.cards.forEach(function (card) {
+          var option = document.createElement("option");
+          option.value = normalizeCard(card.card);
+          option.textContent = cardLabel(card);
+          select.appendChild(option);
+        });
+        if (current) select.value = current;
+        else if (state.card) select.value = state.card;
+      }
+
+      function renderFuelPills() {
+        var wrap = $("fuelPills");
+        wrap.innerHTML = "";
+        if (state.fuelTypes.indexOf(state.fuelType) === -1) {
+          state.fuelType = state.fuelTypes[0] || "Dyzelinas";
+        }
+        state.fuelTypes.forEach(function (type) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "pill" + (type === state.fuelType ? " active" : "");
+          button.setAttribute("role", "radio");
+          button.setAttribute("aria-checked", type === state.fuelType ? "true" : "false");
+          button.textContent = type;
+          button.addEventListener("click", function () {
+            state.fuelType = type;
+            renderFuelPills();
+          });
+          wrap.appendChild(button);
+        });
+      }
+
+      function setBadge(visible) {
+        $("cardBadge").classList.toggle("hidden", !visible);
+        if (!visible) return;
+        $("projectText").textContent = state.project || "Kuro kortelė";
+        $("cardText").textContent = "E100 · " + state.card;
+        if (state.limit !== "" && state.limit != null) {
+          $("limitText").textContent = "Limitas: " + state.limit + " l";
+          $("limitText").classList.remove("hidden");
+        } else {
+          $("limitText").classList.add("hidden");
+        }
+      }
+
+      function updateUrl(card) {
+        var url = new URL(window.location.href);
+        if (card) url.searchParams.set("card", card);
+        else url.searchParams.delete("card");
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      }
+
+      function clearNameFields() {
+        $("firstNameInput").value = "";
+        $("lastNameInput").value = "";
+      }
+
+      function resetFormKeepCard() {
+        clearNameFields();
+        $("fuelDateInput").value = todayLocal();
+        $("plateInput").value = "";
+        $("litersInput").value = "";
+        $("odometerInput").value = "";
+        $("noteInput").value = "";
+        state.fuelType = state.fuelTypes.indexOf("Dyzelinas") !== -1 ? "Dyzelinas" : (state.fuelTypes[0] || "Dyzelinas");
+        renderFuelPills();
+      }
+
+      function applyCard(cardInfo) {
+        state.card = normalizeCard(cardInfo.card);
+        state.project = cardInfo.project || "";
+        state.limit = cardInfo.limit == null ? "" : cardInfo.limit;
+        setBadge(true);
+        fillPicker();
+        updateUrl(state.card);
+      }
+
+      function selectCard(cardNumber, keepForm) {
+        var found = findCard(cardNumber);
+        if (!found) {
+          state.pendingCard = normalizeCard(cardNumber);
+          showError("Nežinoma kuro kortelė: " + cardNumber);
+          setBadge(false);
+          showView("pickerView");
+          return;
+        }
+        state.pendingCard = "";
+        applyCard(found);
+        showError("");
+        if (!keepForm) resetFormKeepCard();
+        else if (!$("fuelDateInput").value) $("fuelDateInput").value = todayLocal();
+        showView("formView");
+        refreshCardFromApi(state.card);
+        $("firstNameInput").focus();
+      }
+
+      function showPicker() {
+        setBadge(false);
+        showView("pickerView");
+        fillPicker();
+      }
+
+      function parseJsonResponse(response) {
+        if (response.ok === false) {
+          throw new Error("Serverio klaida (" + response.status + "). Bandykite dar kartą.");
+        }
+        return response.json().catch(function () {
+          throw new Error("Netinkamas serverio atsakymas. Bandykite dar kartą.");
+        });
+      }
+
+      function networkError(err) {
+        if (err && err.message && err.message.indexOf("Serverio") === 0) return err;
+        if (err && err.message && err.message.indexOf("Netinkamas") === 0) return err;
+        if (err && err.message && err.message.indexOf("Nepavyko atlikti") === 0) return err;
+        if (err && err.message && !(err instanceof TypeError) && err.name !== "TypeError") return err;
+        return new Error("Nepavyko susisiekti su serveriu. Patikrinkite interneto ryšį ir bandykite dar kartą.");
+      }
+
+      function unwrapApi(data) {
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || "Nepavyko atlikti veiksmo. Bandykite dar kartą.");
+        }
+        return data;
+      }
+
+      function apiUrl(params) {
+        var query = Object.keys(params).map(function (key) {
+          return encodeURIComponent(key) + "=" + encodeURIComponent(params[key] == null ? "" : String(params[key]));
+        }).join("&");
+        return API_BASE + "?" + query;
+      }
+
+      function getJson(params) {
+        return fetch(apiUrl(params), { method: "GET", credentials: "omit" })
+          .then(parseJsonResponse)
+          .then(unwrapApi)
+          .catch(function (err) { throw networkError(err); });
+      }
+
+      function postJson(payload) {
+        return fetch(API_BASE, {
+          method: "POST",
+          credentials: "omit",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        })
+          .then(parseJsonResponse)
+          .then(unwrapApi);
+      }
+
+      function normalizeCardRecord(raw) {
+        if (!raw) return null;
+        if (typeof raw === "string") return { card: normalizeCard(raw), project: "", limit: "" };
+        return {
+          card: normalizeCard(raw.card || raw.number || raw.id),
+          project: raw.project || raw.name || raw.label || "",
+          limit: raw.limit == null ? "" : raw.limit
+        };
+      }
+
+      function applyCardsPayload(data) {
+        if (Array.isArray(data.cards) && data.cards.length) {
+          state.cards = data.cards.map(normalizeCardRecord).filter(function (card) { return card && card.card; });
+        }
+        if (Array.isArray(data.fuelTypes) && data.fuelTypes.length) {
+          state.fuelTypes = data.fuelTypes.slice();
+        }
+        fillPicker();
+        renderFuelPills();
+        if (state.card) {
+          var found = findCard(state.card);
+          if (found) applyCard(found);
+        } else if (state.pendingCard && findCard(state.pendingCard)) {
+          selectCard(state.pendingCard, false);
+        }
+      }
+
+      function applySingleCardPayload(data) {
+        var record = null;
+        if (data.card && typeof data.card === "object") record = normalizeCardRecord(data.card);
+        else if (data.card) {
+          record = {
+            card: normalizeCard(data.card),
+            project: data.project || "",
+            limit: data.limit == null ? "" : data.limit
+          };
+        }
+        if (Array.isArray(data.fuelTypes) && data.fuelTypes.length) {
+          state.fuelTypes = data.fuelTypes.slice();
+          renderFuelPills();
+        }
+        if (record && record.card) {
+          var existing = findCard(record.card);
+          if (existing) {
+            existing.project = record.project || existing.project;
+            existing.limit = record.limit === "" ? existing.limit : record.limit;
+          } else {
+            state.cards.push(record);
+          }
+          if (state.card === record.card) applyCard(findCard(record.card) || record);
+          fillPicker();
+        }
+      }
+
+      function refreshCardsFromApi() {
+        return getJson({ api: "cards" })
+          .then(applyCardsPayload)
+          .catch(function () { /* keep embedded fallback list */ });
+      }
+
+      function refreshCardFromApi(cardNumber) {
+        return getJson({ api: "card", card: cardNumber })
+          .then(applySingleCardPayload)
+          .catch(function () { /* keep selected fallback card */ });
+      }
+
+      function parseLiters(value) {
+        var text = String(value || "").trim().replace(/\s/g, "").replace(",", ".");
+        if (!text) return NaN;
+        if (!/^\d+(\.\d+)?$/.test(text) && !/^\d*\.\d+$/.test(text)) return NaN;
+        return Number(text);
+      }
+
+      function parseOdometer(value) {
+        var text = String(value || "").trim().replace(/\s/g, "");
+        if (!text) return "";
+        if (!/^\d+$/.test(text)) return null;
+        return text;
+      }
+
+      function formatDate(value) {
+        var text = String(value || "").trim();
+        var match = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return text || "—";
+        return match[3] + "." + match[2] + "." + match[1];
+      }
+
+      function formatLiters(value) {
+        var number = typeof value === "number" ? value : parseLiters(value);
+        if (!isFinite(number)) return String(value || "—");
+        return String(number).replace(".", ",") + " l";
+      }
+
+      function pick(obj, keys) {
+        if (!obj) return "";
+        for (var i = 0; i < keys.length; i++) {
+          var value = obj[keys[i]];
+          if (value != null && value !== "") return value;
+        }
+        return "";
+      }
+
+      function collectForm() {
+        $("plateInput").value = $("plateInput").value.trim().toUpperCase();
+        return {
+          firstName: $("firstNameInput").value.trim(),
+          lastName: $("lastNameInput").value.trim(),
+          fuelDate: $("fuelDateInput").value,
+          plate: $("plateInput").value,
+          fuelType: state.fuelType,
+          litersRaw: $("litersInput").value.trim(),
+          liters: parseLiters($("litersInput").value),
+          odometerRaw: $("odometerInput").value.trim(),
+          odometer: parseOdometer($("odometerInput").value),
+          note: $("noteInput").value.trim()
+        };
+      }
+
+      function validate(form) {
+        if (!state.card) return { message: "Pasirinkite kuro kortelę." };
+        if (!form.firstName) return { message: "Įveskite vardą.", field: "firstNameInput" };
+        if (!form.lastName) return { message: "Įveskite pavardę.", field: "lastNameInput" };
+        if (!form.fuelDate) return { message: "Įveskite pylimo datą.", field: "fuelDateInput" };
+        if (!form.plate) return { message: "Įveskite automobilio valstybinį numerį.", field: "plateInput" };
+        if (!form.fuelType) return { message: "Pasirinkite kuro rūšį." };
+        if (!isFinite(form.liters) || form.liters <= 0) return { message: "Įveskite teisingą kuro kiekį litrais.", field: "litersInput" };
+        if (form.odometer === null) return { message: "Rida turi būti sveikas skaičius.", field: "odometerInput" };
+        return null;
+      }
+
+      function submitPayload(form) {
+        return {
+          action: "submit",
+          api: "submit",
+          card: state.card,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          fuelDate: form.fuelDate,
+          plate: form.plate,
+          fuelType: form.fuelType,
+          liters: String(form.liters),
+          odometer: form.odometer,
+          note: form.note
+        };
+      }
+
+      function submitViaGet(payload) {
+        return getJson({
+          api: "submit",
+          card: payload.card,
+          firstName: payload.firstName,
+          lastName: payload.lastName,
+          fuelDate: payload.fuelDate,
+          plate: payload.plate,
+          fuelType: payload.fuelType,
+          liters: payload.liters,
+          odometer: payload.odometer,
+          note: payload.note
+        });
+      }
+
+      function submitEntry(payload) {
+        return postJson(payload).catch(function (err) {
+          var message = err && err.message ? err.message : "";
+          if (message.indexOf("Nežinomas API veiksmas") !== -1 || message.indexOf("Netinkamas serverio") === 0 || message.indexOf("Serverio klaida") === 0) {
+            return submitViaGet(payload);
+          }
+          if (err instanceof TypeError || (err && err.name === "TypeError") || message.indexOf("Nepavyko susisiekti") === 0) {
+            return submitViaGet(payload);
+          }
+          throw err;
+        });
+      }
+
+      function showSuccess(data, form) {
+        var entry = data.entry && typeof data.entry === "object" ? data.entry : data;
+        var firstName = pick(entry, ["firstName"]) || form.firstName;
+        var lastName = pick(entry, ["lastName"]) || form.lastName;
+        var cardLabelText = pick(entry, ["cardLabel"]) || ((state.project ? state.project + " · " : "") + "E100 · " + state.card);
+        var dateValue = pick(entry, ["fuelDate", "date"]) || form.fuelDate;
+        var plate = pick(entry, ["plate"]) || form.plate;
+        var fuelType = pick(entry, ["fuelType"]) || form.fuelType;
+        var liters = pick(entry, ["liters"]);
+        if (liters === "") liters = form.liters;
+        var odometer = pick(entry, ["odometer"]);
+        if (odometer === "") odometer = form.odometer;
+
+        $("doneCard").textContent = cardLabelText;
+        $("doneDriver").textContent = (firstName + " " + lastName).trim();
+        $("doneDate").textContent = formatDate(dateValue);
+        $("donePlate").textContent = String(plate).toUpperCase();
+        $("doneFuel").textContent = fuelType;
+        $("doneLiters").textContent = formatLiters(liters);
+        if (odometer !== "" && odometer != null) {
+          $("doneOdometer").textContent = odometer + " km";
+          $("doneOdometerRow").classList.remove("hidden");
+        } else {
+          $("doneOdometerRow").classList.add("hidden");
+        }
+        showError("");
+        showView("doneView");
+      }
+
+      function setBusy(busy) {
+        state.busy = busy;
+        $("submitBtn").disabled = busy;
+        $("submitBtn").textContent = busy ? "Siunčiama..." : "Registruoti pylimą";
+      }
+
+      function onSubmit(event) {
+        event.preventDefault();
+        if (state.busy) return;
+        var form = collectForm();
+        var error = validate(form);
+        if (error) {
+          if (error.field) $(error.field).focus();
+          showError(error.message);
+          return;
+        }
+        showError("");
+        setBusy(true);
+        submitEntry(submitPayload(form))
+          .then(function (data) {
+            showSuccess(data, form);
+          })
+          .catch(function (err) {
+            showError(err.message || "Nepavyko užregistruoti pylimo. Bandykite dar kartą.");
+          })
+          .then(function () {
+            setBusy(false);
+          });
+      }
+
+      function readCardParam() {
+        var params = new URLSearchParams(window.location.search);
+        return normalizeCard(params.get("card"));
+      }
+
+      function init() {
+        fillPicker();
+        renderFuelPills();
+        $("fuelDateInput").value = todayLocal();
+        clearNameFields();
+
+        $("plateInput").addEventListener("input", function () {
+          var start = this.selectionStart;
+          var end = this.selectionEnd;
+          this.value = this.value.toUpperCase();
+          if (typeof start === "number") this.setSelectionRange(start, end);
+        });
+
+        $("pickerBtn").addEventListener("click", function () {
+          var chosen = $("cardSelect").value;
+          if (!chosen) {
+            showError("Pasirinkite kuro kortelę.");
+            return;
+          }
+          selectCard(chosen, true);
+        });
+
+        $("changeCardBtn").addEventListener("click", function () {
+          showError("");
+          showPicker();
+        });
+
+        $("fuelForm").addEventListener("submit", onSubmit);
+
+        $("againBtn").addEventListener("click", function () {
+          resetFormKeepCard();
+          showError("");
+          showView("formView");
+          $("firstNameInput").focus();
+        });
+
+        window.addEventListener("pageshow", function () {
+          clearNameFields();
+        });
+
+        var cardParam = readCardParam();
+        if (cardParam) selectCard(cardParam, false);
+        else showPicker();
+
+        refreshCardsFromApi();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
