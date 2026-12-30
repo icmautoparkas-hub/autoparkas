@@ -292,8 +292,8 @@
       <div class="status new">● NAUJA KELIONĖ</div>
       <p class="meta">Vairuotojas: <strong id="startDriver"></strong></p>
       <div class="field">
-        <label for="purposeInput">Kelionės tikslas (nebūtina)</label>
-        <input id="purposeInput" type="text" maxlength="200" placeholder="pvz. tarnybinė išvyka">
+        <label for="purposeInput">Kelionės tikslas (privaloma)</label>
+        <input id="purposeInput" type="text" required maxlength="200" placeholder="pvz. tarnybinė išvyka">
       </div>
       <button type="button" class="btn btn-green" id="startBtn">Pradėti kelionę</button>
       <button type="button" class="linkish" id="changeNameFromStart">Keisti vardą</button>
@@ -585,6 +585,11 @@
       }
 
       function startTrip() {
+        if (!$("purposeInput").value.trim()) {
+          showError("Įveskite kelionės tikslą");
+          $("purposeInput").focus();
+          return;
+        }
         if (state.busy) return;
         showError("");
         setBusy($("startBtn"), true, "Pradėti kelionę");
