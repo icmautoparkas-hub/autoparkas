@@ -305,10 +305,6 @@
       <p class="meta">Pradžia: <strong id="activeStart"></strong></p>
       <div class="elapsed" id="elapsedText">Trukmė: —</div>
       <p class="meta hidden" id="purposeRow">Tikslas: <strong id="activePurpose"></strong></p>
-      <div class="field">
-        <label for="noteInput">Pastaba (nebūtina)</label>
-        <input id="noteInput" type="text" maxlength="200" placeholder="pvz. grįžau į aikštelę">
-      </div>
       <button type="button" class="btn btn-red" id="endBtn">Baigti kelionę</button>
       <button type="button" class="linkish" id="changeNameFromActive">Keisti vardą</button>
     </section>
@@ -403,7 +399,6 @@
         state.purpose = "";
         $("driverInput").value = "";
         $("purposeInput").value = "";
-        $("noteInput").value = "";
         setHeader(true);
         showError("");
         showView("nameView");
@@ -525,7 +520,6 @@
       function goToName() {
         showError("");
         $("purposeInput").value = "";
-        $("noteInput").value = "";
         showView("nameView");
         $("driverInput").focus();
       }
@@ -551,7 +545,6 @@
         } else {
           $("purposeRow").classList.add("hidden");
         }
-        $("noteInput").value = "";
         showView("activeView");
         startElapsed();
       }
@@ -621,7 +614,7 @@
         }
         showError("");
         setBusy($("endBtn"), true, "Baigti kelionę");
-        var note = $("noteInput").value.trim();
+        var note = "";
         var startedAt = state.startTime;
         request({
           api: "end",
